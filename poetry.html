@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poetry & Literature Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --parchment: #f5efe0;
+    --gold: #b8860b;
+    --gold-light: #d4a72c;
+    --red: #8b1a1a;
+    --green-correct: #1a5c2a;
+    --cream: #fdf8ee;
+    --shadow: rgba(26,18,9,0.18);
+    --border: #c9aa72;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, #2a1800 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, #1a0a00 0%, transparent 50%);
+  }
+
+  /* REGISTRATION SCREEN */
+  #reg-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .reg-card {
+    background: var(--cream);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 3.5rem 3rem;
+    max-width: 540px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(184,134,11,0.15), inset 0 0 40px rgba(253,248,238,0.5);
+    position: relative;
+  }
+
+  .reg-card::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .ornament { font-size: 2.2rem; color: var(--gold); letter-spacing: 0.3em; margin-bottom: 0.5rem; }
+
+  .reg-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+
+  .reg-card .subtitle {
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .reg-card .exam-info {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .info-item { text-align: center; }
+  .info-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); }
+  .info-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: #6b5533; }
+
+  .reg-card label {
+    display: block;
+    text-align: left;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #6b5533;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .reg-card input {
+    width: 100%;
+    padding: 0.85rem 1.2rem;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.15rem;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    background: var(--parchment);
+    color: var(--ink);
+    margin-bottom: 1.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .reg-card input:focus { border-color: var(--gold); }
+
+  .btn-start {
+    width: 100%;
+    padding: 1rem;
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-start:hover { background: var(--gold); color: var(--ink); }
+
+  .error-msg { color: var(--red); font-size: 0.95rem; margin-top: -1.2rem; margin-bottom: 1rem; }
+
+  /* EXAM SCREEN */
+  #exam-screen { display: none; min-height: 100vh; padding: 2rem 1rem; }
+
+  .exam-header {
+    max-width: 860px;
+    margin: 0 auto 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .student-badge {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.5rem 1.2rem;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .student-badge span { color: var(--gold); font-weight: 700; font-family: 'Playfair Display', serif; }
+
+  /* Section tabs */
+  .section-nav {
+    max-width: 860px;
+    margin: 0 auto 2rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .sec-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.7rem 0.5rem;
+    text-align: center;
+    background: rgba(253,248,238,0.08);
+    border: 1px solid rgba(201,170,114,0.3);
+    border-radius: 3px;
+    color: rgba(245,239,224,0.5);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    cursor: default;
+    transition: all 0.3s;
+  }
+
+  .sec-tab.active {
+    background: var(--cream);
+    border-color: var(--gold);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sec-tab.done {
+    background: rgba(26,92,42,0.3);
+    border-color: rgba(26,92,42,0.5);
+    color: #7fc88f;
+    cursor: pointer;
+  }
+
+  /* Question card */
+  .section-block { display: none; max-width: 860px; margin: 0 auto; }
+  .section-block.active { display: block; }
+
+  .section-title {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem 2rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .section-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .section-title p { font-size: 0.9rem; color: #6b5533; margin-top: 0.3rem; }
+
+  .q-card {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.2rem;
+    transition: box-shadow 0.2s;
+  }
+
+  .q-card:hover { box-shadow: 0 4px 20px var(--shadow); }
+
+  .q-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .q-text {
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+    font-weight: 400;
+  }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+  @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--parchment);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .opt-label:hover { border-color: var(--gold); background: #fdf3d5; }
+
+  .opt-label input[type="radio"] { display: none; }
+
+  .opt-mark {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    margin-top: 1px;
+    transition: all 0.18s;
+  }
+
+  .opt-label:has(input:checked) {
+    border-color: var(--gold);
+    background: #fdf3d5;
+  }
+
+  .opt-label:has(input:checked) .opt-mark {
+    background: var(--gold);
+    color: white;
+    border-color: var(--gold);
+  }
+
+  /* After submission */
+  .opt-label.correct-ans {
+    border-color: var(--green-correct) !important;
+    background: #e8f5eb !important;
+  }
+
+  .opt-label.wrong-ans {
+    border-color: var(--red) !important;
+    background: #f5e8e8 !important;
+  }
+
+  .opt-label.correct-ans .opt-mark { background: var(--green-correct); color: white; border-color: var(--green-correct); }
+  .opt-label.wrong-ans .opt-mark { background: var(--red); color: white; border-color: var(--red); }
+
+  /* Section footer */
+  .sec-footer {
+    max-width: 860px;
+    margin: 2rem auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .btn-next {
+    padding: 0.9rem 2.5rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-next:hover { background: var(--gold-light); }
+  .btn-submit-sec { background: var(--ink); color: var(--gold-light); }
+  .btn-submit-sec:hover { background: #2d1f00; }
+
+  /* RESULTS SCREEN */
+  #result-screen { display: none; min-height: 100vh; padding: 2.5rem 1rem; }
+
+  .result-wrap { max-width: 860px; margin: 0 auto; }
+
+  .result-header {
+    background: var(--cream);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .result-header::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .result-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .result-name { font-size: 1.1rem; color: var(--gold); margin-bottom: 1.5rem; font-style: italic; }
+
+  .score-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .score-sub { font-size: 1.1rem; color: #6b5533; }
+
+  .score-bars {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .score-bar-item { text-align: center; }
+
+  .score-bar-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .score-bar-item .lbl { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: #6b5533; }
+  .c-num { color: var(--green-correct); }
+  .w-num { color: var(--red); }
+
+  .wrong-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(201,170,114,0.3);
+  }
+
+  .wrong-card {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .wrong-card .wq-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .wrong-card .wq-text {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .ans-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ans-item {
+    padding: 0.6rem 1rem;
+    border-radius: 3px;
+    font-size: 0.97rem;
+    line-height: 1.4;
+    border: 1px solid transparent;
+  }
+
+  .ans-item.your-wrong {
+    background: #f5e8e8;
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .ans-item.correct-one {
+    background: #e8f5eb;
+    border-color: var(--green-correct);
+    color: var(--green-correct);
+    font-weight: 600;
+  }
+
+  .ans-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+
+  .no-wrong {
+    background: var(--cream);
+    border: 1.5px solid var(--green-correct);
+    border-radius: 4px;
+    padding: 2rem;
+    text-align: center;
+    color: var(--green-correct);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+  }
+
+  .btn-restart {
+    display: block;
+    margin: 2rem auto 0;
+    padding: 0.9rem 2.5rem;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-restart:hover { background: var(--gold); border-color: var(--gold); }
+
+  .progress-bar-wrap {
+    max-width: 860px;
+    margin: 0 auto 1rem;
+    height: 4px;
+    background: rgba(201,170,114,0.2);
+    border-radius: 2px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .unanswered-note {
+    background: #fff8e1;
+    border: 1px solid #f0c040;
+    border-radius: 3px;
+    padding: 0.7rem 1rem;
+    font-size: 0.95rem;
+    color: #7a5c00;
+    margin-bottom: 1rem;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- REGISTRATION -->
+<div id="reg-screen">
+  <div class="reg-card">
+    <div class="ornament">❧ ✦ ❧</div>
+    <h1>Poetry & Literature</h1>
+    <p class="subtitle">Renaissance to Metaphysical</p>
+    <div class="exam-info">
+      <div class="info-item">
+        <div class="info-num">101</div>
+        <div class="info-label">Questions</div>
+      </div>
+      <div class="info-item">
+        <div class="info-num">4</div>
+        <div class="info-label">Sections</div>
+      </div>
+    </div>
+    <label for="student-name">Student Full Name</label>
+    <input type="text" id="student-name" placeholder="Enter your full name..." autocomplete="off">
+    <div class="error-msg" id="name-error" style="display:none;">Please enter your full name to begin.</div>
+    <button class="btn-start" onclick="startExam()">Begin Examination</button>
+  </div>
+</div>
+
+<!-- EXAM -->
+<div id="exam-screen">
+  <div class="exam-header">
+    <div class="student-badge">Student: <span id="display-name"></span></div>
+    <div style="color:rgba(245,239,224,0.6); font-size:0.9rem;" id="progress-text"></div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+  <div class="section-nav" id="sec-nav"></div>
+  <div id="sections-container"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="result-screen">
+  <div class="result-wrap">
+    <div class="result-header">
+      <div class="ornament">❧ ✦ ❧</div>
+      <h2>Examination Results</h2>
+      <div class="result-name" id="result-name"></div>
+      <div class="score-display" id="score-pct"></div>
+      <div class="score-sub" id="score-fraction"></div>
+      <div class="score-bars">
+        <div class="score-bar-item">
+          <div class="num c-num" id="correct-count"></div>
+          <div class="lbl">Correct</div>
+        </div>
+        <div class="score-bar-item">
+          <div class="num w-num" id="wrong-count"></div>
+          <div class="lbl">Incorrect</div>
+        </div>
+        <div class="score-bar-item">
+          <div class="num" style="color:#6b5533;" id="skip-count"></div>
+          <div class="lbl">Unanswered</div>
+        </div>
+      </div>
+    </div>
+    <div class="wrong-section-title">Incorrect Answers — Review</div>
+    <div id="wrong-list"></div>
+    <button class="btn-restart" onclick="restartExam()">↺ Restart Examination</button>
+  </div>
+</div>
+
+<script>
+// ─── ALL QUESTIONS ───────────────────────────────────────────────
+// Each: { q, opts:[A,B,C,D], ans: index 0-3 }
+// Shuffled answer positions so correct answer is distributed
+
+const SECTIONS = [
+  {
+    title: "Section I — Renaissance & Historical Background",
+    subtitle: "Renaissance History · Sir Thomas Wyatt · Henry Howard · Sir Philip Sidney",
+    questions: shuffleSection([
+      { q: "What does the term 'Renaissance' mean?", opts: ["Scientific revolution","Rebirth or revival","Religious revival","Political reform"], ans: 1 },
+      { q: "Where did the Renaissance begin?", opts: ["France","Germany","England","Italy"], ans: 3 },
+      { q: "Which philosophy emphasized human dignity and secular life during the Renaissance?", opts: ["Scholasticism","Calvinism","Humanism","Catholicism"], ans: 2 },
+      { q: "What was the main cause of the Reformation in England?", opts: ["Invasion from Spain","Economic crisis","Scientific discoveries","King Henry VIII's desire for a divorce"], ans: 3 },
+      { q: "Which period is known as the 'Golden Age' of English literature?", opts: ["The Romantic Age","The Victorian Age","The Middle Ages","The Elizabethan Age"], ans: 3 },
+      { q: "Who introduced the sonnet into England?", opts: ["William Shakespeare","Christopher Marlowe","Edmund Spenser","Sir Thomas Wyatt and Henry Howard"], ans: 3 },
+      { q: "What is a sonnet?", opts: ["A poem without rhyme","A 14-line poem in iambic pentameter","A long narrative poem","A poem with no fixed form"], ans: 1 },
+      { q: "Which of these is a theme in Elizabethan poetry?", opts: ["Industrialization","Postmodernism","Carpe Diem","Globalization"], ans: 2 },
+      { q: "What is the extended metaphor in 'Whoso List to Hunt'?", opts: ["Ship = life","Storm = conflict","Hunting = courtship","Star = guidance"], ans: 2 },
+      { q: "Who does the 'hind' represent in 'Whoso List to Hunt'?", opts: ["Mary Tudor","Queen Elizabeth I","Anne Boleyn","Catherine of Aragon"], ans: 2 },
+      { q: "What does 'Noli me tangere' mean?", opts: ["Love conquers all","Seize the day","Forever yours","Do not touch me"], ans: 3 },
+      { q: "What is the main contrast in Howard's 'The Soote Season'?", opts: ["Youth vs. old age","City vs. country","Love vs. hate","Joyful nature vs. poet's sorrow"], ans: 3 },
+      { q: "Which literary device is dominant in 'The Soote Season'?", opts: ["Irony","Satire","Allegory","Imagery"], ans: 3 },
+      { q: "What does Sidney compare earthly love to in 'Leave me, O Love'?", opts: ["Light","Gold","Star","Dust"], ans: 3 },
+      { q: "What is the speaker's final request in Sidney's 'Leave me, O Love'?", opts: ["To be left alone","To forget spiritual love","To embrace earthly love","For eternal love to remain in him"], ans: 3 },
+      { q: "Which specific philosophical shift distinguished Renaissance Humanism from the preceding Medieval worldview?", opts: ["The complete abandonment of religious belief in favor of scientific atheism","A return to the animalistic instincts of man as opposed to the divine","A shift from secular individuality to a rigid God-centered hierarchy","A shift from dogmatic religious dominance to a focus on the natural world and human agency"], ans: 3 },
+      { q: "In the Petrarchan sonnet structure introduced by Sir Thomas Wyatt, what is the primary thematic function of the 'sestet'?", opts: ["To present a problem or depict a specific emotional situation","To establish the abba abba rhyme scheme","To introduce a rhyming couplet that summarizes the poem's moral","To provide a solution or resolution to the problem established in the first eight lines"], ans: 3 },
+      { q: "In Sir Thomas Wyatt's 'Whoso List to Hunt', what does the metaphor of 'seeking to hold the wind in a net' signify?", opts: ["The speaker's mastery over the natural world and the hind","The spiritual purification required before one can participate in courtly love","The physical danger involved in hunting a wild animal in the king's forest","The total impossibility and futility of capturing the object of his affection"], ans: 3 },
+      { q: "What structural element in Henry Howard's 'The Soote Season' emphasizes the contrast between the external world and the poet's internal state?", opts: ["The use of a cde cde sestet to solve the problem of sorrow","The focus on winter's destruction (bale) in the final couplet","The repetition of 'summer' to show the heat of the poet's passion","The juxtaposition of vibrant images of nature's rebirth with the speaker's 'springing' sorrow in the final line"], ans: 3 },
+      { q: "In Sir Philip Sidney's 'Leave me O Love', what is the significance of the 'sweet yoke' metaphor?", opts: ["It alludes to the agricultural labor of the lower classes in the 16th century","It signifies the 'rust' that destroys earthly treasures over time","It represents the physical burden of a marriage arranged for political gain","It is a paradox suggesting that true freedom is found through submission to divine will"], ans: 3 },
+      { q: "What does 'vain travail' mean?", opts: ["Successful hunting","Religious devotion","Political power","Useless labor"], ans: 3 },
+      { q: "What is blank verse?", opts: ["Free verse","Rhymed iambic pentameter","Rhymed tetrameter","Unrhymed iambic pentameter"], ans: 3 },
+      { q: "Who wrote 'Astrophel and Stella'?", opts: ["Edmund Spenser","William Shakespeare","John Donne","Sir Philip Sidney"], ans: 3 },
+      { q: "Which king formed the Church of England?", opts: ["King Charles I","King James I","King Richard III","King Henry VIII"], ans: 3 },
+      { q: "Who is NOT a Renaissance figure?", opts: ["Leonardo da Vinci","Michelangelo","Martin Luther","William the Conqueror"], ans: 3 },
+    ])
+  },
+  {
+    title: "Section II — Spenser · Marlowe · Shakespeare",
+    subtitle: "Edmund Spenser · Christopher Marlowe · Sonnets 18 & 116",
+    questions: shuffleSection([
+      { q: "What is Spenser's beloved compared to in Sonnet 34 'Like as a Ship'?", opts: ["A ship","A storm","A sea","A star"], ans: 3 },
+      { q: "What poetic form is used in 'Like as a Ship'?", opts: ["Petrarchan sonnet","Blank verse","Shakespearean sonnet","Spenserian sonnet"], ans: 3 },
+      { q: "Which genre does Marlowe's 'The Passionate Shepherd to His Love' belong to?", opts: ["Epic poetry","Elegy","Satirical poetry","Pastoral poetry"], ans: 3 },
+      { q: "What does the shepherd offer to his beloved in Marlowe's poem?", opts: ["Political power","Gold and jewels","A castle","Gifts made from nature"], ans: 3 },
+      { q: "What is the central theme of 'The Passionate Shepherd to His Love'?", opts: ["Mortality","Carpe Diem","Religious devotion","Idealized rural life and love"], ans: 3 },
+      { q: "What does Shakespeare compare his friend to in Sonnet 18?", opts: ["A winter's day","An autumn evening","A spring morning","A summer's day"], ans: 3 },
+      { q: "How will the friend's beauty be preserved in Sonnet 18?", opts: ["Through paintings","Through fame","Through memories","Through poetry"], ans: 3 },
+      { q: "What is true love compared to in Sonnet 116?", opts: ["A temporary feeling","A fading flower","A changing season","A fixed star"], ans: 3 },
+      { q: "What does Shakespeare say love is NOT in Sonnet 116?", opts: ["Timeless","Guiding","Steadfast","Altering with time"], ans: 3 },
+      { q: "Which figure represents Time in Sonnet 116?", opts: ["A clock","A setting sun","An hourglass","A sickle-bearing reaper"], ans: 3 },
+      { q: "Which Italian poet influenced the English sonnet?", opts: ["Dante","Boccaccio","Machiavelli","Petrarch"], ans: 3 },
+      { q: "The rhyme scheme abab bebe cded ee is the defining characteristic of which sonnet type?", opts: ["Petrarchan Sonnet","Miltonic Sonnet","Shakespearean Sonnet","Spenserian Sonnet"], ans: 3 },
+      { q: "In Edmund Spenser's 'Like as a Ship', how is the 'storm' best interpreted?", opts: ["A literal maritime disaster Spenser survived while traveling to Ireland","The political instability of the Elizabethan court that threatened his career","The religious conflict between the Church of England and the Roman Catholic Church","The separation and emotional difficulties in his relationship with Elizabeth Boyle"], ans: 3 },
+      { q: "Christopher Marlowe's 'The Passionate Shepherd to his Love' is categorized as 'Escape Literature' primarily because it:", opts: ["Uses complex nautical metaphors to describe a journey to the New World","Focuses on a prisoner's desire to flee the Tower of London","Encourages the beloved to leave her husband and join the shepherd's flock","Presents an idealized rural Utopia to deflect from the corruption and pollution of city life"], ans: 3 },
+      { q: "In Shakespeare's Sonnet 18, why is the 'summer's day' considered inferior to the beauty of the Fair Youth?", opts: ["Summer is too cold and lacks the vibrancy of the youth's personality","The youth's beauty is physical, while summer's beauty is merely spiritual","A summer's day is too perfect for a human to be compared to it","Summer is inconsistent, short-lived, and subject to the 'changing course' of nature"], ans: 3 },
+      { q: "What is the function of the 'bending sickle' in Shakespeare's Sonnet 116?", opts: ["It represents the 'marriage of true minds' that cannot be broken","It is a tool used by the 'star' to guide the wandering ships","It represents the harvest of crops that symbolize the growth of true love","It symbolizes Time's power to destroy physical beauty, yet its inability to alter true love"], ans: 3 },
+      { q: "What is the rhyme scheme of a Shakespearean sonnet?", opts: ["abba abba cde cde","abab bcbc cdcd ee","aabb ccdd eeff gg","abab cdcd efef gg"], ans: 3 },
+      { q: "What is the rhyme scheme of a Spenserian Sonnet?", opts: ["abba abba cde cde","abab cdcd efef gg","aaaa bbbb cccc dd","abab bcbc cdcd ee"], ans: 3 },
+      { q: "In Spenser's Sonnet 34, what does the 'Ship' represent in the extended metaphor?", opts: ["The beloved lady","A physical journey to America","The church","The poet himself"], ans: 3 },
+      { q: "What is the 'Loadstar' (or Star) representing in Spenser's Sonnet 34?", opts: ["The North Star","Fame","The poet's mother","Elizabeth Boyle (The Beloved)"], ans: 3 },
+      { q: "In Sonnet 34, what causes the ship (the poet) to go astray?", opts: ["A leak in the boat","The lack of food","A mutiny by the crew","Clouds and storms hiding the star"], ans: 3 },
+      { q: "What is the 'Amoretti'?", opts: ["A play by Christopher Marlowe","A religious book by George Herbert","A type of musical instrument","A sonnet sequence of 88 sonnets by Spenser"], ans: 3 },
+      { q: "Which poet was known as a spy for Queen Elizabeth I?", opts: ["George Herbert","Edmund Spenser","Sir Walter Raleigh","Christopher Marlowe"], ans: 3 },
+      { q: "What is the 'eye of heaven' in Sonnet 18?", opts: ["Moon","Star","God","Sun"], ans: 3 },
+      { q: "What is the volta?", opts: ["Opening line","Final couplet","Rhyme scheme","Turn in thought"], ans: 3 },
+      { q: "What is 'Helice'?", opts: ["Ship","Flower","Star","Mythological nymph"], ans: 3 },
+      { q: "abab bcbc cdcd ee is which sonnet type?", opts: ["Petrarchan","Miltonic","Shakespearean","Spenserian"], ans: 3 },
+      { q: "What contrasts earthly love in Sidney's poem?", opts: ["Political power","Artistic fame","Nature beauty","Spiritual love"], ans: 3 },
+      { q: "Who is the Fair Youth?", opts: ["William Herbert","Christopher Marlowe","Ben Jonson","Henry Wriothesley"], ans: 3 },
+      { q: "Which poem is pastoral?", opts: ["Whoso List to Hunt","Leave me, O Love","Sonnet 18","The Passionate Shepherd to His Love"], ans: 3 },
+      { q: "Which poem mentions 'sweet yoke'?", opts: ["'The Hind'","'The Soote Season'","'Like as a Ship'","Leave me, O Love"], ans: 3 },
+      { q: "What does loadstar symbolize?", opts: ["Confusion","Storm","Time","Beloved as guide"], ans: 3 },
+      { q: "Which poem is a courtly love poem?", opts: ["'The Passionate Shepherd to His Love'","'The Soote Season'","Sonnet 116","Whoso List to Hunt"], ans: 3 },
+      { q: "In 'The Passionate Shepherd to His Love', what will he make from finest wool?", opts: ["Blanket","Carpet","Hat","Gown"], ans: 3 },
+      { q: "In 'Shall I compare thee…', what literary device opens the poem?", opts: ["Metaphor","Personification","All of the above","Simile"], ans: 3 },
+      { q: "In Sonnet 34, what is the poet's state in the final couplet?", opts: ["He is celebrating his wedding","He is traveling to a new land","He has forgotten his beloved","He is waiting patiently in secret sorrow"], ans: 3 },
+      { q: "Which poet is credited with the dual achievement of modifying the Italian sonnet into the English form and introducing blank verse to the English language?", opts: ["Sir Thomas Wyatt","Sir Philip Sidney","William Shakespeare","Henry Howard, Earl of Surrey"], ans: 3 },
+      { q: "Pastoral poetry typically describes:", opts: ["Urban corruption and politics","Scientific discoveries","Historical battles","Shepherds and idealized country life"], ans: 3 },
+      { q: "Which classical poets are credited with the origins of Pastoral poetry?", opts: ["Homer and Hesiod","Plato and Aristotle","Horace and Ovid","Theocritus and Virgil"], ans: 3 },
+      { q: "Who introduced blank verse?", opts: ["Sir Thomas Wyatt","Christopher Marlowe","Ben Jonson","Henry Howard"], ans: 3 },
+      { q: "Poem idealizing rural life is called?", opts: ["Epic","Elegy","Ode","Pastoral"], ans: 3 },
+      { q: "In 'The Passionate Shepherd to His Love', what kind of life does the shepherd offer?", opts: ["A life of hard work in the city","A life of military glory","A life of religious penance","An idealized and simple rural life"], ans: 3 },
+      { q: "Which bird sings with 'feathers new' in 'The Soote Season'?", opts: ["Nightingale","Turtledove","Sparrow","Swallow"], ans: 3 },
+      { q: "Who is the father of English poetry?", opts: ["Edmund Spenser","William Shakespeare","John Donne","Geoffrey Chaucer"], ans: 3 },
+    ])
+  },
+  {
+    title: "Section III — Metaphysical Poetry & Andrew Marvell",
+    subtitle: "John Donne · Andrew Marvell · 'To His Coy Mistress'",
+    questions: shuffleSection([
+      { q: "Who is considered the father of Metaphysical Poetry?", opts: ["William Shakespeare","Geoffrey Chaucer","John Milton","John Donne"], ans: 3 },
+      { q: "What is the main meaning of 'Carpe Diem'?", opts: ["Fear death","Worship nature","Avoid love","Seize the day"], ans: 3 },
+      { q: "Which poem is considered the best example of Carpe Diem poetry?", opts: ["Paradise Lost","The Collar","Lycidas","To His Coy Mistress"], ans: 3 },
+      { q: "Andrew Marvell was also famous as a:", opts: ["Scientist","Painter","Musician","Politician"], ans: 3 },
+      { q: "What is one major theme in 'To His Coy Mistress'?", opts: ["War","Revenge","Nationalism","Time and mortality"], ans: 3 },
+      { q: "What does 'Time's wingèd chariot' symbolize in Marvell's poem?", opts: ["Happiness","Wealth","Marriage","Time passing quickly"], ans: 3 },
+      { q: "Which river is mentioned in India in Marvell's poem?", opts: ["Nile","Tigris","Thames","Ganges"], ans: 3 },
+      { q: "What literary device is 'vegetable love' in 'To His Coy Mistress'?", opts: ["Irony","Simile","Personification","Conceit/Metaphor"], ans: 3 },
+      { q: "Metaphysical poetry is usually:", opts: ["Simple and childish","Only humorous","Without emotions","Intellectual and argumentative"], ans: 3 },
+      { q: "Which characteristic is common in metaphysical poetry?", opts: ["Simple storytelling only","No imagery","Weak emotions","Dramatic quality"], ans: 3 },
+      { q: "What does Marvell compare youth to in the poem?", opts: ["Fire","Snow","Gold","Morning dew"], ans: 3 },
+      { q: "What is meant by 'The grave's a fine and private place'?", opts: ["The grave is beautiful","Death brings freedom","People meet happily after death","The grave is lonely and final"], ans: 3 },
+      { q: "Which poet was a friend of John Milton?", opts: ["William Blake","Alexander Pope","T.S. Eliot","Andrew Marvell"], ans: 3 },
+      { q: "Metaphysical poets often used religious language to express:", opts: ["Political ideas","Scientific theories","Historical events","Physical love"], ans: 3 },
+      { q: "What does the word 'conceit' mean in metaphysical poetry?", opts: ["A short rhyme","A comic scene","A type of rhythm","An extended complex metaphor"], ans: 3 },
+      { q: "Which of the following describes John Donne's poetry?", opts: ["Purely political","Completely comic","Focused only on nature","Religious and philosophical"], ans: 3 },
+      { q: "What is the tone shift in 'To His Coy Mistress'?", opts: ["From comic to tragic","From hope to patriotism","From fear to celebration","From fantasy to reality"], ans: 3 },
+      { q: "Why are metaphysical poems considered dramatic?", opts: ["They contain battles only","They are written for theaters","They avoid emotions","They include speakers, listeners, and conflict"], ans: 3 },
+      { q: "What does Marvell encourage in the final stanza of 'To His Coy Mistress'?", opts: ["Waiting patiently","Avoiding love","Ignoring beauty","Enjoying life before time passes"], ans: 3 },
+      { q: "Which statement best describes Andrew Marvell's style?", opts: ["Violent and careless","Very simple and childish","Strictly historical only","Smooth, logical, and balanced"], ans: 3 },
+      { q: "The term 'Carpe Diem' is a common theme in 16th-century English love lyrics. What is its literal Latin translation and primary message?", opts: ["'Love conquers all'; love is the most powerful force in the universe","'Do not touch me'; a warning that a person is the property of another","'Remember death'; a reminder of human mortality and the afterlife","'Seize the day'; life is brief, so one should enjoy pleasures immediately"], ans: 3 },
+      { q: "What does 'Carpe Diem' mean?", opts: ["Love forever","Fear death","Remember me","Seize the day"], ans: 3 },
+    ])
+  },
+  {
+    title: "Section IV — George Herbert & Comprehensive Review",
+    subtitle: "George Herbert · 'The Collar' · General Review",
+    questions: shuffleSection([
+      { q: "Who is the author of the poem 'The Collar'?", opts: ["Edmund Spenser","Christopher Marlowe","John Donne","George Herbert"], ans: 3 },
+      { q: "'The Collar' belongs to which literary period?", opts: ["Romantic Poetry","Victorian Poetry","Elizabethan Drama","Metaphysical Poetry"], ans: 3 },
+      { q: "In George Herbert's 'The Collar,' what does the word 'Collar' symbolize?", opts: ["Wealth and status","A fashion accessory","Physical strength","Restriction and religious control"], ans: 3 },
+      { q: "What is the poetic form of 'The Passionate Shepherd to His Love'?", opts: ["Sonnet","Dramatic Monologue","Epic","Lyric poem"], ans: 3 },
+      { q: "How does 'The Collar' end?", opts: ["The speaker leaves the church forever","The speaker dies of a broken heart","The speaker becomes a wealthy merchant","The speaker submits to God after hearing His voice"], ans: 3 },
+      { q: "In 'The Collar,' the speaker complains that he has 'no harvest but a ___'.", opts: ["Rose","Corn","Fruit","Thorn"], ans: 3 },
+      { q: "What is the tone at the very beginning of 'The Collar'?", opts: ["Peaceful and calm","Joyful and celebratory","Bored and indifferent","Angry and rebellious"], ans: 3 },
+      { q: "Which literary device is used when the speaker in 'The Collar' says 'I struck the board'?", opts: ["Personification","Alliteration","Hyperbole","Imagery showing frustration"], ans: 3 },
+      { q: "In 'The Collar,' why does the speaker use 'chaotic' language and enjambment?", opts: ["To show he is a bad poet","To follow the strict rules of the 17th century","To make the poem sound like a song","To reflect his emotional instability and anger"], ans: 3 },
+      { q: "Christopher Marlowe's poem is an example of:", opts: ["Tragic Drama","Historical Non-fiction","Satirical Comedy","Escape Literature"], ans: 3 },
+      { q: "Which poet was a spy for Queen Elizabeth I?", opts: ["George Herbert","Edmund Spenser","Sir Walter Raleigh","Christopher Marlowe"], ans: 3 },
+      { q: "Which poet is NOT associated with Metaphysical Poetry?", opts: ["John Donne","Andrew Marvell","George Herbert","Edmund Spenser"], ans: 3 },
+    ])
+  }
+];
+
+// ─── SHUFFLE HELPER ───────────────────────────────────────────────
+function shuffleSection(qs) {
+  // Shuffle question order
+  for (let i = qs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [qs[i], qs[j]] = [qs[j], qs[i]];
+  }
+  // For each question, shuffle options while tracking correct answer
+  return qs.map(q => {
+    const correctText = q.opts[q.ans];
+    // Shuffle opts
+    const shuffled = [...q.opts];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    // Find new index of correct answer
+    const newAns = shuffled.indexOf(correctText);
+    return { q: q.q, opts: shuffled, ans: newAns };
+  });
+}
+
+// ─── STATE ───────────────────────────────────────────────────────
+let studentName = '';
+let currentSection = 0;
+let answers = {}; // key: "s-q", value: chosen index
+let sectionSubmitted = [false, false, false, false];
+const LABELS = ['A','B','C','D'];
+
+function startExam() {
+  const inp = document.getElementById('student-name').value.trim();
+  if (!inp || inp.split(' ').length < 2) {
+    document.getElementById('name-error').style.display = 'block';
+    return;
+  }
+  studentName = inp;
+  document.getElementById('name-error').style.display = 'none';
+  document.getElementById('reg-screen').style.display = 'none';
+  document.getElementById('exam-screen').style.display = 'block';
+  document.getElementById('display-name').textContent = studentName;
+  buildExam();
+  showSection(0);
+}
+
+function buildExam() {
+  const nav = document.getElementById('sec-nav');
+  const cont = document.getElementById('sections-container');
+  nav.innerHTML = '';
+  cont.innerHTML = '';
+
+  SECTIONS.forEach((sec, si) => {
+    // Nav tab
+    const tab = document.createElement('div');
+    tab.className = 'sec-tab' + (si === 0 ? ' active' : '');
+    tab.id = 'tab-' + si;
+    tab.textContent = 'Section ' + (si + 1);
+    tab.onclick = () => { if (tab.classList.contains('active') || tab.classList.contains('done')) showSection(si); };
+    nav.appendChild(tab);
+
+    // Section block
+    const block = document.createElement('div');
+    block.className = 'section-block' + (si === 0 ? ' active' : '');
+    block.id = 'sec-' + si;
+
+    const title = document.createElement('div');
+    title.className = 'section-title';
+    title.innerHTML = `<h2>${sec.title}</h2><p>${sec.subtitle}</p>`;
+    block.appendChild(title);
+
+    sec.questions.forEach((q, qi) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `card-${si}-${qi}`;
+
+      const totalBefore = SECTIONS.slice(0, si).reduce((a, s) => a + s.questions.length, 0);
+      const globalNum = totalBefore + qi + 1;
+
+      card.innerHTML = `
+        <div class="q-number">Question ${globalNum}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options" id="opts-${si}-${qi}">
+          ${q.opts.map((opt, oi) => `
+            <label class="opt-label" id="lbl-${si}-${qi}-${oi}">
+              <input type="radio" name="q-${si}-${qi}" value="${oi}" onchange="recordAnswer(${si},${qi},${oi})">
+              <span class="opt-mark">${LABELS[oi]}</span>
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
+      block.appendChild(card);
+    });
+
+    // Footer
+    const footer = document.createElement('div');
+    footer.className = 'sec-footer';
+    footer.id = 'footer-' + si;
+
+    const note = document.createElement('div');
+    note.className = 'unanswered-note';
+    note.id = 'note-' + si;
+    note.textContent = 'You have unanswered questions in this section. You may still proceed.';
+
+    if (si < SECTIONS.length - 1) {
+      footer.innerHTML = `
+        <button class="btn-next btn-submit-sec" onclick="submitSection(${si})">Submit & Next Section →</button>
+      `;
+    } else {
+      footer.innerHTML = `
+        <button class="btn-next btn-submit-sec" onclick="submitSection(${si})">Submit Exam & See Results</button>
+      `;
+    }
+    block.appendChild(note);
+    block.appendChild(footer);
+    cont.appendChild(block);
+  });
+  updateProgress();
+}
+
+function recordAnswer(si, qi, oi) {
+  answers[`${si}-${qi}`] = oi;
+  updateProgress();
+}
+
+function showSection(si) {
+  document.querySelectorAll('.section-block').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + si).classList.add('active');
+  currentSection = si;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const total = SECTIONS.reduce((a, s) => a + s.questions.length, 0);
+  const answered = Object.keys(answers).length;
+  document.getElementById('progress-text').textContent = `${answered} / ${total} answered`;
+  document.getElementById('prog-bar').style.width = (answered / total * 100) + '%';
+}
+
+function submitSection(si) {
+  const sec = SECTIONS[si];
+  // Check unanswered
+  const unanswered = sec.questions.filter((_, qi) => answers[`${si}-${qi}`] === undefined);
+  const note = document.getElementById('note-' + si);
+
+  if (unanswered.length > 0) {
+    note.style.display = 'block';
+  }
+
+  sectionSubmitted[si] = true;
+
+  // Mark answers visually
+  sec.questions.forEach((q, qi) => {
+    const chosen = answers[`${si}-${qi}`];
+    q.opts.forEach((_, oi) => {
+      const lbl = document.getElementById(`lbl-${si}-${qi}-${oi}`);
+      const inp = lbl.querySelector('input');
+      inp.disabled = true;
+      if (oi === q.ans) {
+        lbl.classList.add('correct-ans');
+      } else if (chosen === oi && chosen !== q.ans) {
+        lbl.classList.add('wrong-ans');
+      }
+    });
+  });
+
+  // Update tab
+  const tab = document.getElementById('tab-' + si);
+  tab.classList.remove('active');
+  tab.classList.add('done');
+
+  if (si < SECTIONS.length - 1) {
+    const nextTab = document.getElementById('tab-' + (si + 1));
+    nextTab.classList.add('active');
+    showSection(si + 1);
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('exam-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  let correct = 0, wrong = 0, skipped = 0;
+  const wrongItems = [];
+
+  SECTIONS.forEach((sec, si) => {
+    sec.questions.forEach((q, qi) => {
+      const chosen = answers[`${si}-${qi}`];
+      if (chosen === undefined) {
+        skipped++;
+      } else if (chosen === q.ans) {
+        correct++;
+      } else {
+        wrong++;
+        wrongItems.push({ si, qi, q, chosen });
+      }
+    });
+  });
+
+  const total = SECTIONS.reduce((a, s) => a + s.questions.length, 0);
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById('result-name').textContent = studentName;
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('score-fraction').textContent = `${correct} out of ${total} questions correct`;
+  document.getElementById('correct-count').textContent = correct;
+  document.getElementById('wrong-count').textContent = wrong;
+  document.getElementById('skip-count').textContent = skipped;
+
+  const wrongList = document.getElementById('wrong-list');
+  if (wrongItems.length === 0) {
+    wrongList.innerHTML = '<div class="no-wrong">✦ Perfect Score — No incorrect answers ✦</div>';
+  } else {
+    wrongList.innerHTML = wrongItems.map(({ si, qi, q, chosen }) => {
+      const totalBefore = SECTIONS.slice(0, si).reduce((a, s) => a + s.questions.length, 0);
+      const globalNum = totalBefore + qi + 1;
+      return `
+        <div class="wrong-card">
+          <div class="wq-num">Question ${globalNum} — Incorrect</div>
+          <div class="wq-text">${q.q}</div>
+          <div class="ans-row">
+            <div class="ans-item your-wrong">
+              <div class="ans-label">Your Answer</div>
+              ${LABELS[chosen]}. ${q.opts[chosen]}
+            </div>
+            <div class="ans-item correct-one">
+              <div class="ans-label">Correct Answer</div>
+              ${LABELS[q.ans]}. ${q.opts[q.ans]}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartExam() {
+  answers = {};
+  sectionSubmitted = [false, false, false, false];
+  currentSection = 0;
+  // Re-shuffle questions
+  SECTIONS.forEach(sec => {
+    sec.questions = shuffleSection(sec.questions.map(q => ({
+      q: q.q,
+      opts: [...q.opts],
+      ans: q.ans
+    })));
+  });
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('exam-screen').style.display = 'block';
+  buildExam();
+  showSection(0);
+}
+</script>
+</body>
+</html>
